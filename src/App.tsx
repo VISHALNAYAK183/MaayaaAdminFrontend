@@ -22,6 +22,7 @@ import AddCoupon from "./pages/coupons/AddCoupon";
 import CouponUsage from "./pages/coupons/CouponUsage";
 import ReferAndEarn from "./pages/referrals/ReferAndEarn";
 import HomeCmsStudio from "./pages/homeCMS/HomeCmsStudio";
+import TopBar from "./pages/homeCMS/TopBar";
 import HomeCMS from "./pages/homeCMS/HomeCMS";
 import AddSection from "./pages/homeCMS/AddSection";
 import EditSection from "./pages/homeCMS/EditSection";
@@ -115,6 +116,7 @@ export default function App() {
 
               {/* Content */}
               <Route path="/home-cms" element={<HomeCmsStudio />} />
+              <Route path="/home-cms/top-bar" element={<TopBar />} />
               {/* The pre-studio list, kept reachable while the studio beds in. */}
               <Route path="/home-cms/classic" element={<HomeCMS />} />
               <Route path="/home-cms/add-section" element={<AddSection />} />

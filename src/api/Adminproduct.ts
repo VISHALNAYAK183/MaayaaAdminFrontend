@@ -47,6 +47,7 @@ export interface ProductResponse {
   story: string | null;
   details: string | null;
   fabricDetails: string | null;
+  washCare?: string | null;
   hsnCode?: string | null;
   gstRate?: number | null;
   weightKg?: number | null;
@@ -77,6 +78,8 @@ export interface Product {
   story: string;
   details: string;
   fabricDetails: string;
+  /** One instruction per line. Blank hides the block on the product page. */
+  washCare: string;
   hsnCode: string;
   gstRate: number;
   /** Packed-parcel measurements. A courier books on these. */

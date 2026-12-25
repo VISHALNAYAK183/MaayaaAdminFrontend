@@ -34,7 +34,7 @@ import {
 } from "./shared";
 import { CategoryPickerModal, ProductPickerModal, type PickerProduct } from "./pickers";
 import { useCategoryNames } from "./categories";
-import { categoryLink } from "./links";
+import { categoryLink, isShopPath } from "./links";
 
 // ─── TYPES ──────────────────────────────────────────────────────────────────
 // The page edits a draft, not the server. Every card below keeps working
@@ -1081,6 +1081,7 @@ export const SectionModal = ({ initial, allSections = [], onClose, onSave }: Mod
     // A new section starts as a draft: it is saved, orderable and previewable,
     // but invisible to customers until someone deliberately makes it Active.
     status: initial?.status ?? "DRAFT",
+    viewAllLink: initial?.viewAllLink ?? "",
   });
   const [saving, setSaving] = useState(false);
 
@@ -1092,9 +1093,14 @@ export const SectionModal = ({ initial, allSections = [], onClose, onSave }: Mod
   );
   const genderName = GENDER_TABS.find((g) => g.key === form.gender)?.label ?? form.gender;
 
+  // Only the product rows have a "View all" button.
+  const hasViewAll = PRODUCT_SECTION_TYPES.has(form.type);
+  const viewAllLink = hasViewAll ? form.viewAllLink.trim() : "";
+  const badLink = viewAllLink !== "" && !isShopPath(viewAllLink);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (heroTaken) return;
+    if (heroTaken || badLink) return;
     setSaving(true);
     try {
       await onSave({
@@ -1104,6 +1110,7 @@ export const SectionModal = ({ initial, allSections = [], onClose, onSave }: Mod
         position: Number(form.position),
         gender: form.gender,
         status: form.status,
+        viewAllLink,
       });
     } catch {
       alert("Failed to save");
@@ -1118,7 +1125,7 @@ export const SectionModal = ({ initial, allSections = [], onClose, onSave }: Mod
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-xl shadow-xl w-full max-w-md"
+        className="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[calc(100vh-2rem)] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -1201,6 +1208,14 @@ export const SectionModal = ({ initial, allSections = [], onClose, onSave }: Mod
             </div>
           </div>
 
+          {hasViewAll && (
+            <ViewAllField
+              value={form.viewAllLink}
+              bad={badLink}
+              onChange={(v) => setForm({ ...form, viewAllLink: v })}
+            />
+          )}
+
           {heroTaken && (
             <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
               {genderName} already has a hero — add slides as images in it.
@@ -1212,7 +1227,7 @@ export const SectionModal = ({ initial, allSections = [], onClose, onSave }: Mod
               className="flex-1 px-4 py-2.5 border border-gray-300 rounded-full hover:bg-gray-50 text-sm font-medium text-gray-700 transition-colors shell-press"
             >Cancel</button>
             <button
-              type="submit" disabled={saving || heroTaken}
+              type="submit" disabled={saving || heroTaken || badLink}
               className="flex-1 px-4 py-2.5 bg-gray-900 hover:bg-gray-700 text-white rounded-full text-sm font-medium disabled:opacity-50 transition-colors shell-press"
             >
               {saving ? "Saving…" : isEdit ? "Update Section" : "Add Section"}
@@ -1228,6 +1243,49 @@ export const SectionModal = ({ initial, allSections = [], onClose, onSave }: Mod
 const Label = ({ children }: { children: React.ReactNode }) => (
   <span className="block text-sm font-medium text-gray-700">{children}</span>
 );
+
+/** A category, any other page of the shop, or nothing: the shop then opens what is in the row. */
+const ViewAllField = ({
+  value, bad, onChange,
+}: { value: string; bad: boolean; onChange: (v: string) => void }) => {
+  const names = useCategoryNames(true);
+  const options = [...names].map(([id, name]) => ({ link: categoryLink(id), name }));
+  const [typing, setTyping] = useState(false);
+  const other = typing || (value !== "" && !options.some((o) => o.link === value));
+
+  return (
+    <div>
+      <Label>View all button opens</Label>
+      <select
+        aria-label="View all button opens"
+        value={other ? "other" : value}
+        onChange={(e) => {
+          setTyping(e.target.value === "other");
+          if (e.target.value !== "other") onChange(e.target.value);
+        }}
+        className="mt-1.5 w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-colors"
+      >
+        <option value="">Everything for the same gender (automatic)</option>
+        {options.map((o) => <option key={o.link} value={o.link}>All {o.name}</option>)}
+        <option value="other">Another page of the shop</option>
+      </select>
+      {other && (
+        <input
+          aria-label="Page address"
+          value={value}
+          placeholder="/search?categories=1&gender=FEMALE"
+          onChange={(e) => onChange(e.target.value)}
+          className="mt-2 w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-colors"
+        />
+      )}
+      {bad && (
+        <p role="alert" className="mt-1 text-xs text-red-600">
+          Start with a single /, and leave out the website name. For example /search?categories=1
+        </p>
+      )}
+    </div>
+  );
+};
 
 const ModalField = ({
   label, value, onChange, type = "text", required,

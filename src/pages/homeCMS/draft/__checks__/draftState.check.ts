@@ -14,7 +14,7 @@ import type { DraftSection } from "../types";
 import { referencedProductIds, toPreviewPayload, viewerGenderFor } from "../../preview/toPreviewPayload";
 import type { PreviewProduct } from "../../preview/useStorefrontPreview";
 import { moved } from "../../studio/useSortable";
-import { categoryLink } from "../../editor/links";
+import { categoryLink, isShopPath } from "../../editor/links";
 
 let failures = 0;
 const check = (name: string, cond: boolean, extra?: unknown) => {
@@ -28,7 +28,7 @@ const run = (state: DraftState, ...actions: DraftAction[]) =>
 
 const section = (over: Partial<DraftSection>): DraftSection => ({
   sectionId: 1, type: "HERO", title: "Hero", subtitle: "Sub",
-  position: 1, status: "ACTIVE", gender: "MALE", items: [], ...over,
+  position: 1, status: "ACTIVE", gender: "MALE", viewAllLink: "", items: [], ...over,
 });
 
 const item = (over: Partial<DraftSection["items"][number]> = {}) => ({
@@ -233,6 +233,25 @@ console.log("\n15. category links match the storefront's own filter URL");
   // ?category=<name> lands on an unfiltered page that looks like it worked.
   check("plural param, numeric id", categoryLink(1) === "/search?categories=1", categoryLink(1));
   check("no name in the link", !/[a-z]+=[a-z]/i.test(categoryLink(12).split("?")[1].replace("categories=", "")), categoryLink(12));
+}
+
+console.log("\n16. the View all link is published, cleared and previewed");
+{
+  const row = section({ sectionId: 5, type: "RECOMMENDED" });
+  const base = run(EMPTY_DRAFT, { type: "load", sections: [row] });
+  const linked = run(base, { type: "updateSection", id: 5, patch: { viewAllLink: categoryLink(1) } });
+  const sent = (state: DraftState) =>
+    planPublish(state).map((o) => (o as never as { data: { viewAllLink: string } }).data.viewAllLink);
+  check("sent when chosen", JSON.stringify(sent(linked)) === JSON.stringify([categoryLink(1)]), sent(linked));
+
+  const saved = run(EMPTY_DRAFT, { type: "load", sections: [{ ...row, viewAllLink: categoryLink(1) }] });
+  const cleared = run(saved, { type: "updateSection", id: 5, patch: { viewAllLink: "" } });
+  check("sent as a blank when cleared, not left out", JSON.stringify(sent(cleared)) === '[""]', sent(cleared));
+
+  const preview = toPreviewPayload(linked.working, { gender: "MALE", includeDrafts: true, products: new Map() });
+  check("reaches the preview", preview[0].viewAllLink === categoryLink(1), preview[0]);
+
+  check("only pages of the shop", isShopPath("/search") && !["https://example.com", "//example.com", "/\\example.com", "search"].some(isShopPath));
 }
 
 // Throwing, rather than process.exit: this file is type-checked as part of the

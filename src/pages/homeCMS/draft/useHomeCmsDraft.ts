@@ -64,6 +64,7 @@ const normalizeSection = (input: SectionInput): Partial<DraftSection> => {
   if ("position" in input) out.position = num(input.position) ?? 0;
   if ("gender" in input) out.gender = String(input.gender ?? "");
   if ("status" in input) out.status = toStatusWord(input.status);
+  if ("viewAllLink" in input) out.viewAllLink = text(input.viewAllLink) ?? "";
   return out;
 };
 
@@ -167,6 +168,7 @@ export const useHomeCmsDraft = () => {
         // live, so anything less explicit than this puts half-built sections
         // straight onto the storefront.
         status: normalized.status ?? "DRAFT",
+        viewAllLink: normalized.viewAllLink ?? "",
       },
     });
     return sectionId;

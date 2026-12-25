@@ -18,7 +18,7 @@ import { SectionBlock } from "./editor/SectionEditor";
 
 const section = (over: Partial<DraftSection>): DraftSection => ({
   sectionId: 1, type: "HERO", title: "Hero", subtitle: "",
-  position: 1, status: "ACTIVE", gender: "MALE", items: [], ...over,
+  position: 1, status: "ACTIVE", gender: "MALE", viewAllLink: "", items: [], ...over,
 });
 
 const SEED: DraftSection[] = [

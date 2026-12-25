@@ -46,6 +46,7 @@ export const toPreviewPayload = (
       subtitle: section.subtitle,
       position: section.position,
       gender: section.gender,
+      viewAllLink: section.viewAllLink || null,
       items: [...section.items]
         .sort((a, b) => a.position - b.position)
         .map((item) => {

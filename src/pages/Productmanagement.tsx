@@ -139,6 +139,7 @@ const blankForm = (): Omit<Product, "productId"> => ({
   story: "",
   details: "",
   fabricDetails: "",
+  washCare: "",
   hsnCode: "",
   // -1 = "not picked yet". 0 is a real, selectable rate (exempt goods).
   gstRate: -1,
@@ -731,7 +732,7 @@ const ProductDetailPanel: React.FC<{
           {/* ── Tab: Description ── */}
           {activeTab === "description" && (
             <div className="px-6 py-5 space-y-4">
-              {!product.story && !product.details && !product.fabricDetails ? (
+              {!product.story && !product.details && !product.fabricDetails && !product.washCare ? (
                 <div className="flex flex-col items-center gap-3 py-16 text-slate-400">
                   <span className="text-4xl">📝</span>
                   <p className="text-sm font-medium">No description added</p>
@@ -774,6 +775,17 @@ const ProductDetailPanel: React.FC<{
                             </span>
                           ))}
                         </div>
+                      </div>
+                    </div>
+                  )}
+                  {product.washCare && (
+                    <div className="rounded-xl border border-slate-200 overflow-hidden">
+                      <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-50 border-b border-slate-200">
+                        <span className="text-base">🧺</span>
+                        <span className="shell-label">Wash Care</span>
+                      </div>
+                      <div className="px-4 py-4">
+                        <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{product.washCare}</p>
                       </div>
                     </div>
                   )}
@@ -1236,6 +1248,7 @@ const ProductManagement: React.FC = () => {
         story: form.story ?? "",
         details: form.details ?? "",
         fabricDetails: form.fabricDetails ?? "",
+        washCare: (form.washCare ?? "").trim(),
         hsnCode: (form.hsnCode ?? "").trim(),
         gstRate: Number(form.gstRate),
         weightKg: Number(form.weightKg),
@@ -1302,6 +1315,7 @@ const ProductManagement: React.FC = () => {
       story: product.story ?? "",
       details: product.details ?? "",
       fabricDetails: product.fabricDetails ?? "",
+      washCare: product.washCare ?? "",
       hsnCode: product.hsnCode ?? "",
       // null → force re-selection. 0 is a real rate (exempt goods).
       gstRate: product.gstRate == null ? -1 : Number(product.gstRate),
@@ -1389,6 +1403,7 @@ const ProductManagement: React.FC = () => {
       story: product.story ?? "",
       details: product.details ?? "",
       fabricDetails: product.fabricDetails ?? "",
+      washCare: product.washCare ?? "",
       hsnCode: product.hsnCode ?? "",
       // null → force re-selection. 0 is a real rate (exempt goods).
       gstRate: product.gstRate == null ? -1 : Number(product.gstRate),
@@ -1787,6 +1802,10 @@ const ProductManagement: React.FC = () => {
                   <Fld label="Fabric Details" hint="Material composition">
                     <input name="fabricDetails" value={form.fabricDetails} onChange={handleChange}
                       placeholder="e.g. 98% Cotton, 2% Elastane" className={inputCls} />
+                  </Fld>
+                  <Fld label="Wash Care" hint="One instruction per line. Leave it empty and the product page shows no wash care">
+                    <textarea name="washCare" value={form.washCare} onChange={handleChange} maxLength={1000}
+                      placeholder={"e.g. Machine wash cold\nDry in shade"} rows={4} className={`${inputCls} resize-none`} />
                   </Fld>
                 </div>
               </div>

@@ -43,6 +43,7 @@ export const SECTION_PAGES: SectionPage[] = [
   { name: "GST report", path: "/gst-report", group: "Engagement", description: "Monthly summary and the GSTR-1 file", keywords: "gstr1 tax hsn" },
 
   { name: "Home CMS", path: "/home-cms", group: "Content", description: "Arrange the storefront home page", keywords: "homepage banner hero" },
+  { name: "Top bar", path: "/home-cms/top-bar", group: "Content", description: "The offer and promises at the very top", keywords: "announcement offer banner free shipping" },
 
   { name: "Admin users", path: "/admin-users", group: "Settings", description: "Who can sign in, and as what", keywords: "roles access team" },
 ];

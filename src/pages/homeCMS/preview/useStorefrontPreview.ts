@@ -47,6 +47,7 @@ export interface PreviewSection {
   subtitle: string | null;
   position: number;
   gender: string | null;
+  viewAllLink?: string | null;
   items: PreviewItem[];
 }
 

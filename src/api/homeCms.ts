@@ -26,6 +26,7 @@ export interface HomeSection {
   position: number;
   status: string;
   gender: string;
+  viewAllLink?: string | null;
   items: SectionItem[];
 }
 
@@ -41,6 +42,8 @@ export interface AddSectionPayload {
    * on the storefront the moment it is created.
    */
   status: string;
+  /** Where "View all" goes. Blank clears it; left out, the saved one stays. */
+  viewAllLink?: string;
 }
 
 export interface AddItemPayload {

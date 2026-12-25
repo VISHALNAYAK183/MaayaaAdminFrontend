@@ -14,3 +14,7 @@
  */
 export const categoryLink = (categoryId: number): string =>
   `/search?categories=${categoryId}`;
+
+/** A page of the shop itself, by the same rule the server saves by. */
+export const isShopPath = (link: string): boolean =>
+  link.startsWith("/") && !link.startsWith("//") && !link.includes("\\") && link.length <= 255;

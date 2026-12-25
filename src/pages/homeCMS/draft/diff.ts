@@ -30,6 +30,7 @@ const sectionPayload = (s: DraftSection): AddSectionPayload => ({
   position: s.position,
   gender: s.gender,
   status: s.status,
+  viewAllLink: s.viewAllLink,
 });
 
 const itemPayload = (i: DraftItem): AddItemPayload => ({
@@ -44,7 +45,7 @@ const itemPayload = (i: DraftItem): AddItemPayload => ({
   position: i.position,
 });
 
-const SECTION_FIELDS = ["type", "title", "subtitle", "position", "gender", "status"] as const;
+const SECTION_FIELDS = ["type", "title", "subtitle", "position", "gender", "status", "viewAllLink"] as const;
 const ITEM_FIELDS = [
   "image", "heading", "subheading", "ctaText", "link",
   "productId", "categoryId", "reviewId", "position",

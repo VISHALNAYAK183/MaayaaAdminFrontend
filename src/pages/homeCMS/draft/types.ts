@@ -39,6 +39,8 @@ export interface DraftSection {
   position: number;
   status: SectionStatus;
   gender: string;
+  /** Where "View all" goes on a product row. Blank: the shop works it out. */
+  viewAllLink: string;
   items: DraftItem[];
 }
 
@@ -98,6 +100,7 @@ export const toDraftSection = (
   position: section.position ?? 0,
   status: toStatusWord(section.status),
   gender: section.gender,
+  viewAllLink: section.viewAllLink ?? "",
   items: items.map(toDraftItem).sort((a, b) => a.position - b.position),
 });
 
