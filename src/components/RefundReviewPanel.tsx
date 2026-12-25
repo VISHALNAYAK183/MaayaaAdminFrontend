@@ -33,6 +33,12 @@ const METHOD: Record<string, string> = {
   BANK: "Bank transfer",
   "BANK+CREDIT": "Bank + credit",
   "RAZORPAY+CREDIT": "Card + credit",
+  REFERRAL_POINTS: "Points",
+  "STORE_CREDIT+POINTS": "Store credit + points",
+  "BANK+POINTS": "Bank + points",
+  "BANK+CREDIT+POINTS": "Bank + credit + points",
+  "RAZORPAY+POINTS": "Card + points",
+  "RAZORPAY+CREDIT+POINTS": "Card + credit + points",
   COD: "Cash on delivery",
   CASH_ON_DELIVERY: "Cash on delivery",
 };
@@ -239,6 +245,9 @@ export default function RefundReviewPanel({
                   ["Method", METHOD[review.paid.method ?? ""] ?? review.paid.method ?? "—"],
                   ...(review.paid.byCard > 0 ? ([["Card / UPI", inr(review.paid.byCard)]] as Row[]) : []),
                   ...(review.paid.byCredit > 0 ? ([["Store credit", inr(review.paid.byCredit)]] as Row[]) : []),
+                  ...(review.paid.byPoints > 0
+                    ? ([[`Points (${review.paid.pointsUsed.toLocaleString("en-IN")})`, inr(review.paid.byPoints)]] as Row[])
+                    : []),
                   ...(review.paid.inCash > 0 ? ([["Cash at the door", inr(review.paid.inCash)]] as Row[]) : []),
                   ["Total paid", inr(review.paid.total), true],
                 ]}
@@ -274,6 +283,9 @@ export default function RefundReviewPanel({
             <Section title="5. This refund">
               <Rows
                 rows={[
+                  ...(review.thisRefund.toPoints > 0
+                    ? ([[`Back as points (${review.thisRefund.points.toLocaleString("en-IN")})`, inr(review.thisRefund.toPoints)]] as Row[])
+                    : []),
                   ...(review.thisRefund.toCredit > 0 ? ([["Back to store credit", inr(review.thisRefund.toCredit)]] as Row[]) : []),
                   ...(review.thisRefund.toCard > 0 ? ([["Back to card / UPI", inr(review.thisRefund.toCard)]] as Row[]) : []),
                   ...(review.thisRefund.toBank > 0 ? ([["By bank transfer", inr(review.thisRefund.toBank)]] as Row[]) : []),

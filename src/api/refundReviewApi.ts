@@ -57,6 +57,9 @@ export interface RefundReview {
     total: number;
     byCard: number;
     byCredit: number;
+    /** What the points were worth on this order, in rupees. */
+    byPoints: number;
+    pointsUsed: number;
     inCash: number;
     razorpayPaymentId: string | null;
     razorpayKnown: boolean;
@@ -67,7 +70,17 @@ export interface RefundReview {
   refundsSoFar: { refundId: number; at: string | null; amount: number; method: string | null; status: string | null; returnId: number | null }[];
   refundedSoFar: number;
   waitingElsewhere: number;
-  thisRefund: { kind: RefundKind; total: number; toCredit: number; toCard: number; toBank: number; notes: string[] };
+  thisRefund: {
+    kind: RefundKind;
+    total: number;
+    /** A value in rupees; `points` is how many that is. */
+    toPoints: number;
+    points: number;
+    toCredit: number;
+    toCard: number;
+    toBank: number;
+    notes: string[];
+  };
   leftAfter: number;
   checks: RefundCheck[];
   approvable: boolean;
