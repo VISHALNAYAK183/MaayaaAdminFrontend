@@ -161,6 +161,9 @@ function Statement({
 }) {
   const s = panel.shipping;
   const notes: string[] = [];
+  if (panel.ordersWithoutTax > 0) {
+    notes.push(`${plural(panel.ordersWithoutTax, "order")} with no GST saved yet, so the full price is counted. It is saved when the order is approved.`);
+  }
   if (s.rtoEstimated > 0) {
     notes.push(`${plural(s.rtoEstimated, "RTO")} priced at the forward charge until the real return cost is entered on the order.`);
   }
@@ -180,6 +183,7 @@ function Statement({
         <Line label="Sales" note={plural(panel.orders, "order")} value={panel.sales} />
         <Line label="Refunds" note={plural(panel.returnsRefunded, "return")} value={-panel.refunds} />
         <Line label="Revenue" value={panel.revenue} total />
+        <Line label="GST" note="collected for the government" value={-(panel.gst ?? 0)} />
         <Line label="Cost of goods" note="making cost of what was kept" value={-panel.cogs} />
         <Line label="Gross profit" value={panel.grossProfit} total />
         <Line label="Shipping" value={-s.total} />

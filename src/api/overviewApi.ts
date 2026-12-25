@@ -75,6 +75,10 @@ export async function searchAdmin(q: string, signal?: AbortSignal): Promise<Sear
 
 export interface MoneyWindow {
   revenue: number;
+  /** Tax inside the revenue, already off the net profit. */
+  gst: number;
+  /** Orders with an item whose tax is not on record. */
+  ordersWithoutTax: number;
   cogs: number;
   expenses: number;
   netProfit: number;

@@ -42,6 +42,7 @@ export default function ProductAnalyticsModal({ productId, productName, onClose 
     ? [
         { label: "Units Sold",    value: number(data.unitsSold) },
         { label: "Revenue",       value: currency(data.revenue) },
+        { label: "GST",           value: currency(data.gst ?? 0) },
         { label: "Cost",          value: currency(data.totalCost) },
         {
           label: "Profit",
@@ -117,6 +118,12 @@ export default function ProductAnalyticsModal({ productId, productName, onClose 
                 </p>
               </div>
             ))}
+            {data.ordersWithoutTax > 0 && (
+              <p className="col-span-full text-xs text-amber-700">
+                {data.ordersWithoutTax} {data.ordersWithoutTax === 1 ? "order has" : "orders have"} no GST saved, so the
+                full price is counted in the profit.
+              </p>
+            )}
           </div>
         )}
       </div>

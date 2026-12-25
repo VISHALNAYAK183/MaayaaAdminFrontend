@@ -10,6 +10,9 @@ export interface ProductAnalytics {
   productName: string;
   unitsSold: number;
   revenue: number;
+  /** Tax inside the revenue, already off the profit. */
+  gst: number;
+  ordersWithoutTax: number;
   totalCost: number;
   profit: number;
   profitMargin: number;
@@ -40,6 +43,10 @@ export interface ProfitPanel {
   sales: number;
   refunds: number;
   revenue: number;
+  /** Tax inside the revenue, already off the gross profit. */
+  gst: number;
+  /** Sales with an item whose tax is not on record, so its full price is counted. */
+  ordersWithoutTax: number;
   cogs: number;
   grossProfit: number;
   shipping: ShippingTotals;

@@ -37,7 +37,10 @@ export interface ProductCostSummary {
   productName: string | null;
   /** What a piece costs to make: every live line except shipping. */
   totalCost: number;
+  /** Per piece at today's price, after GST. */
   profit: number;
+  /** No GST rate saved on the product, so none could be taken off. */
+  gstMissing?: boolean;
   breakdown: CostBreakdown[];
 }
 

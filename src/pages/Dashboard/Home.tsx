@@ -218,7 +218,7 @@ export default function Home() {
       label: "Net profit",
       value: f ? rupees(f.last30.netProfit) : dash,
       change: f ? percentChange(f.last30.netProfit, f.previous30.netProfit) : null,
-      sub: f?.last30.netMargin != null ? `${f.last30.netMargin.toFixed(1)}% margin` : "After costs and expenses",
+      sub: f?.last30.netMargin != null ? `${f.last30.netMargin.toFixed(1)}% margin` : "After GST, costs and expenses",
       spark: f?.netProfit,
       sparkColor: 2,
     };
@@ -369,7 +369,11 @@ export default function Home() {
               formatAxis={compactRupees}
               formatValue={rupees}
             />
-            <p className="mt-2.5 text-xs text-gray-500">Net profit is after product costs and operating expenses.</p>
+            <p className="mt-2.5 text-xs text-gray-500">
+              Net profit is after GST, product costs and operating expenses.
+              {d.last30.ordersWithoutTax > 0 &&
+                ` ${d.last30.ordersWithoutTax} recent ${d.last30.ordersWithoutTax === 1 ? "order has" : "orders have"} no GST saved yet, so the full price is counted.`}
+            </p>
           </>
         )}
       </PanelBody>

@@ -160,6 +160,7 @@ export default function CostManagement() {
                     </td>
                     <td className={`py-3 px-5 text-sm font-medium ${c.profit < 0 ? "text-red-600" : "text-emerald-600"}`}>
                       ₹{Number(c.profit ?? 0).toLocaleString()}
+                      {c.gstMissing && <span className="block text-[11px] font-normal text-amber-700">Before GST: no rate saved</span>}
                     </td>
                     <td className="py-3 px-5 text-sm text-gray-700">
                       {c.breakdown?.length ?? 0}
@@ -296,6 +297,9 @@ function ManageCostModal({
           <p className="shell-label">Profit</p>
           <p className={`font-bold ${summary.profit < 0 ? "text-red-600" : "text-emerald-600"}`}>
             ₹{Number(summary.profit ?? 0).toLocaleString()}
+          </p>
+          <p className="text-[11px] text-gray-500">
+            {summary.gstMissing ? "Before GST: this product has no GST rate saved" : "Per piece, after GST"}
           </p>
         </div>
       </div>
