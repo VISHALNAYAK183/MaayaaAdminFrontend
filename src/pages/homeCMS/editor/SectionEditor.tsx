@@ -11,24 +11,17 @@
  */
 import { useReadOnly } from "../../../hooks/useReadOnly";
 import { useRef, useState, useCallback } from "react";
-import { CLIENT_BASE } from "../../../api/client";
+import { ADMIN_BASE, http } from "../../../api/client";
 
 // ─── IMAGE UPLOAD HELPER ─────────────────────────────────────────────────────
-// Posts to the CUSTOMER backend — the storefront serves /uploads/ from that
-// host, so uploading to the admin backend would render nothing on the site.
-// Stores the host-relative "/uploads/<file>" so the value survives deploys
-// instead of baking a localhost origin into the database.
+// Posts to the ADMIN backend, which needs a sign-in, the same way product
+// photos do. In production both backends write to one shared folder, so the
+// storefront serves what is uploaded here.
 const uploadImage = async (file: File): Promise<string> => {
   const fd = new FormData();
   fd.append("file", file);
-  // Left as a bare fetch on purpose: this is the storefront host, not admin-api.
-  // Our ACCESS token was issued by admin-api and must not be sent to a
-  // different service. If the storefront starts requiring admin auth, wire it
-  // up deliberately rather than inheriting a header by accident.
-  const res = await fetch(`${CLIENT_BASE}/upload`, { method: "POST", body: fd });
-  if (!res.ok) throw new Error("Upload failed");
-  const json = await res.json();
-  return json.url as string;
+  const { url } = await http.upload<{ url: string }>(`${ADMIN_BASE}/upload`, fd, "upload image");
+  return url;
 };
 
 import type { DraftId, DraftItem, DraftSection, SectionStatus } from "../draft/types";

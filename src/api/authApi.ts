@@ -22,15 +22,11 @@ export interface MfaSetupResponse {
 
 /* ── Errors ──────────────────────────────────────────────────────────────────
  *
- * WORKAROUND, not a design choice. The backend's GlobalExceptionHandler maps
- * every auth failure through `@ExceptionHandler(Exception.class)` to HTTP 500
- * with `{status:"N", message:"..."}` — a wrong password, a bad TOTP code and an
- * expired MFA token are indistinguishable by status code. Until the backend
- * returns 401/400 with a stable error code, the message string is the only
- * signal available, so we classify on it here and nowhere else.
- *
- * When the backend is fixed: switch `classify` to read the status/error code
- * and delete the string table. Nothing outside this file should need to change.
+ * A wrong password, a wrong code and an expired pass are all 401, so the
+ * message is what tells them apart. We classify on it here and nowhere else.
+ * Two cases are read from the status: 429 is a locked account, and a 401 with
+ * no message at all is a setup pass that ran out, refused before any of our
+ * own code saw it.
  */
 
 export type AuthErrorCode =
@@ -38,6 +34,7 @@ export type AuthErrorCode =
   | "INVALID_CODE"
   | "MFA_TOKEN_INVALID"
   | "ACCOUNT_INACTIVE"
+  | "ACCOUNT_LOCKED"
   | "MFA_NOT_CONFIGURED"
   | "NETWORK"
   | "UNKNOWN";
@@ -67,6 +64,7 @@ const FRIENDLY: Record<AuthErrorCode, string> = {
   INVALID_CODE: "That code isn't right. Enter the current six digits from your authenticator.",
   MFA_TOKEN_INVALID: "Your sign-in attempt expired. Please start again.",
   ACCOUNT_INACTIVE: "This admin account is not active. Contact an administrator.",
+  ACCOUNT_LOCKED: "Too many wrong tries. This account is locked for 15 minutes.",
   MFA_NOT_CONFIGURED: "Two-factor authentication isn't set up on this account yet.",
   NETWORK: "Couldn't reach the server. Check your connection and try again.",
   UNKNOWN: "Something went wrong. Please try again.",
@@ -76,6 +74,8 @@ function classify(rawMessage: string, status: number): AuthError {
   for (const [pattern, code] of MESSAGE_CODES) {
     if (pattern.test(rawMessage)) return new AuthError(code, FRIENDLY[code], status);
   }
+  if (status === 429) return new AuthError("ACCOUNT_LOCKED", FRIENDLY.ACCOUNT_LOCKED, status);
+  if (status === 401) return new AuthError("MFA_TOKEN_INVALID", FRIENDLY.MFA_TOKEN_INVALID, status);
   return new AuthError("UNKNOWN", FRIENDLY.UNKNOWN, status);
 }
 
