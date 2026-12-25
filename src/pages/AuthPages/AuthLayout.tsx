@@ -14,6 +14,15 @@ export default function AuthLayout({
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 p-6">
       <div className="w-full max-w-md">
+        {/* Drawn as a mask so the fox takes the text colour in day and night mode. */}
+        <span
+          aria-hidden="true"
+          className="mx-auto mb-3 block h-16 w-20 bg-gray-900"
+          style={{
+            mask: "url(/images/logo/fox.svg) center / contain no-repeat",
+            WebkitMask: "url(/images/logo/fox.svg) center / contain no-repeat",
+          }}
+        />
         <div className="mb-8 flex items-baseline justify-center gap-2.5">
           <span className="maayaa-mark text-xl text-gray-900">MAAYAA</span>
           <span className="text-xs tracking-wide text-gray-500">Admin</span>
