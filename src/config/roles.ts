@@ -60,6 +60,8 @@ const PATH_ROLES: { prefix: string; roles: Role[] }[] = [
   { prefix: "/refunds", roles: ["ADMIN", "SALES", "VIEWER"] },
   { prefix: "/exchanges", roles: ["ADMIN", "SALES", "VIEWER"] },
   { prefix: "/coupons", roles: ["ADMIN", "SALES", "VIEWER"] },
+  // Sales reads this one; changing the rules or the switch is ADMIN only.
+  { prefix: "/referrals", roles: ["ADMIN", "SALES", "VIEWER"] },
 
   // Product costs are margin data, so they sit with Finance rather than Catalog.
   { prefix: "/costs", roles: ["ADMIN", "FINANCE", "VIEWER"] },
